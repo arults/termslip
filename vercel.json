@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "mkdir -p public && cp site/index.html site/styles.css site/app.js public/ && cp docs/termslip-demo.mp4 public/demo.mp4 && npm test",
+  "functions": {
+    "api/[...path].mjs": {
+      "includeFiles": "{agents/**,lib/**,server/**,site/**,docs/termslip-demo.mp4}"
+    }
+  },
+  "rewrites": [
+    { "source": "/agent/terms", "destination": "/api/agent/terms" }
+  ]
+}
