@@ -29,3 +29,13 @@ npm install
 npm test
 npm start
 ```
+
+
+## Live URL
+
+Production (free Vercel Hobby-compatible project `termslip` on team Eden, no SSO/password protection, no git auto-deploy of official `main`):
+
+- https://termslip.vercel.app
+- https://termslip-eden-0d67.vercel.app
+
+Latest production deployment checked: `dpl_BnEikddrk5bD2HjfNAdtFaapDcW7`. Local signer is off. One public-host `prepare` on 1 December 2026, 07:46 Asia/Hong_Kong returned an honest HSP 403; no Payment Mandate and no payment hash were created. Do not change official submission text to claim otherwise.

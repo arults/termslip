@@ -54,6 +54,7 @@ The local UI has been checked at a phone width (375×667) and a desktop width (1
 ## What is live
 
 - This local app: terms, confirmations, the Payment Mandate path, and failure cases.
+- A free public preview of the same product at [https://termslip.vercel.app](https://termslip.vercel.app) (alias [https://termslip-eden-0d67.vercel.app](https://termslip-eden-0d67.vercel.app)). This is the real app, not a static shell. It was checked on 1 December 2026, 07:48 Asia/Hong_Kong, at a phone width (375×667) and a desktop width (1280×800).
 - Official HSK Chain Testnet RPC (`https://testnet.hsk.xyz`, chain ID 133).
 - A funded payer address on that testnet, with **0.1 HSK** (100000000000000000 wei), not 1 HSK. Funding transaction (official faucet, first verified on the official RPC on 30 November 2026, 10:44 Asia/Hong_Kong, and still 0.1 HSK when re-checked on 1 December 2026, 06:31 Asia/Hong_Kong): [0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95](https://testnet-explorer.hsk.xyz/tx/0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95), success, block 36408586.
 
@@ -61,9 +62,9 @@ The sample terms’ requested rail is only a request. The Payment Agent uses net
 
 ## What is not live yet
 
-- A Gateway-verified on-chain HSP payment. Official HSP QA MCP (`https://mcp-qa.hashkeymerchant.com/`) requires an IP allowlist. From this machine it has returned HTTP 403. No Payment Mandate was submitted, and no payment transaction hash exists.
+- A Gateway-verified on-chain HSP payment. Official HSP QA MCP (`https://mcp-qa.hashkeymerchant.com/`) requires an IP allowlist. From this machine and from the public Vercel host it has returned HTTP 403. No Payment Mandate was submitted, and no payment transaction hash exists. The official QA sheet row for Termslip lists the build-machine egress IP; that is not confirmation, and it does not cover Vercel function egress.
 - Test USDC at the contract listed in official HashKey Merchant onboarding docs for `hashkey-testnet` (`0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6`). A live `balanceOf` read returned 0. That contract is from the docs, not from a live `get_chain_config` result.
-- A public website or published Git remote. This repository is ready to publish; it has not been pushed.
+- Official GitHub `main` at [https://github.com/arults/termslip](https://github.com/arults/termslip) is product commit `6e8eff8`. The public-host adapter lives on local branch `public-vercel` and is what is deployed; do not push later `main` draft-pack commits that record an egress IP.
 - A DoraHacks filing. Official close is 3 December 2026, 12:00 Asia/Hong_Kong. Telegram is still missing; Discord `arulsar` is only a backup.
 - HSK Chain mainnet. Official rules require a mainnet deploy later if the project is selected to demo or to claim a prize.
 
