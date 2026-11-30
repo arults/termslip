@@ -21,15 +21,15 @@ Close: 3 December 2026, 13:00 KST = 3 December 2026, 12:00 Asia/Hong_Kong.
 
 ## Honesty to include with the filed build
 
-Do not describe an on-chain HSP payment until `query_payment` returns a real status and transaction hash. As of 30 November 2026, 10:00 Asia/Hong_Kong:
+Do not describe an on-chain HSP payment until `query_payment` returns a real status and transaction hash. As of 30 November 2026, 10:44 Asia/Hong_Kong:
 
-- Payer `0x14314cDee16504c167907c366aeCbf2daf588E04` holds 0.1 HSK. Funding tx `0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95`.
-- Official HSP QA MCP was not reachable from the build machine (IP allowlist). No payment hash exists.
+- Payer `0x14314cDee16504c167907c366aeCbf2daf588E04` holds 0.1 HSK (100000000000000000 wei), not 1 HSK. Funding tx `0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95`.
+- Official HSP QA MCP was not reachable from the build machine (HTTP 403). No payment hash exists.
 - Docs-listed hashkey-testnet USDC balance on that payer is 0.
 
 ## Why this must not be filed yet
 
 1. Telegram username is required to file and is missing. Discord `arulsar` is not enough. Even Realities closed unfiled for this reason — do not repeat that.
 2. There is no public Git link yet.
-3. There is no published short visual demo yet.
+3. There is no published short visual demo yet (a local draft exists).
 4. The official HSP payment has not yet been executed on-chain.

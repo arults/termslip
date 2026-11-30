@@ -2,38 +2,14 @@
 
 Read another agent’s payment terms, sign one Payment Mandate, and settle through the official HSP Gateway on HSK Chain.
 
-This is the first slice of an entry for the official [HSK Chain Horizon Hackathon · Seoul](https://dorahacks.io/hackathon/hskchainseoul/detail), on the Agent Payments & A2A Settlement track. It is not a full AI trading bot.
+This is the first slice of an entry for the official [HSK Chain Horizon Hackathon · Seoul](https://dorahacks.io/hackathon/hskchainseoul/detail), on the Agent Payments & A2A Settlement track. It is not a full AI trading bot. It has not been filed on DoraHacks.
 
-## What a stranger can do now
+## How to run on this machine
 
-1. Start the app locally (steps below).
-2. Load the sample receiving agent’s terms (amount, team name, requested rail).
-3. Confirm the team reporting name, the receiving agent’s payout address, and the payer address, one at a time.
-4. Decline the terms, or try to create a Payment Mandate through official HSP QA.
-5. See a visible result: a declined or rejected signature, an honest HSP connection failure, or — when HSP is reachable and a quote exists — the official payment status. The app does not invent a transaction hash.
-
-The sample terms ask for **1.00 USD** on HashKey Chain Testnet USDC. That is only the receiving agent’s request. The Payment Agent uses network, token, decimals, and protocol from a **live** HSP `get_chain_config` response before it creates an order.
-
-## What is live
-
-- This local app: terms, confirmations, the Payment Mandate path, and failure cases.
-- Official HSK Chain Testnet RPC (`https://testnet.hsk.xyz`, chain ID 133).
-- A funded payer address on that testnet, with **0.1 HSK** (100000000000000000 wei), not 1 HSK. Funding transaction (official faucet, verified on the official RPC): [0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95](https://testnet-explorer.hsk.xyz/tx/0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95), success, block 36408586.
-
-## What is not live yet
-
-- A Gateway-verified on-chain HSP payment. Official HSP QA MCP (`https://mcp-qa.hashkeymerchant.com/`) requires an IP allowlist. From the development machine used on 30 November 2026 it was not reachable (HTTP 403). No Payment Mandate was submitted, and no payment transaction hash exists.
-- Test USDC at the contract listed in official HashKey Merchant onboarding docs for `hashkey-testnet` (`0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6`). A live `balanceOf` read returned 0. That contract is from the docs, not from a live `get_chain_config` result.
-- A short draft demo of the **running local UI** is at `docs/termslip-demo.mp4`. It shows live terms, confirmations, and the official HSP QA MCP 403. It does not show a fabricated on-chain payment success.
-- A public website or published Git remote. This repository is ready to publish; it has not been pushed.
-- HSK Chain mainnet. Official rules require a mainnet deploy later if the project is selected to demo or to claim a prize.
-
-## How to run
-
-Need Node.js 18 or later.
+Need Node.js 18 or later. The app binds to localhost only and does not broadcast a transaction on start.
 
 ```bash
-cd hsk-horizon-seoul
+cd /workspace/hsk-horizon-seoul
 npm install
 npm test
 npm start
@@ -41,11 +17,53 @@ npm start
 
 Open [http://127.0.0.1:7733](http://127.0.0.1:7733).
 
-The server binds to localhost and does not broadcast a transaction on start.
+If port 7733 is already in use, start on another port:
 
-Optional environment values are listed in `.env.example`. A local demo signer can be enabled with `TERMSLIP_ALLOW_LOCAL_SIGNER=1` and `TERMSLIP_PAYER_KEY_FILE` pointing at a key file **outside this repository**. Do not put a private key in the repo, the UI, or the README.
+```bash
+PORT=7734 npm start
+```
+
+Then open `http://127.0.0.1:7734`.
+
+Optional environment values are listed in `.env.example`. They are not loaded automatically; export them in the shell if you need them. A local demo signer can be enabled with `TERMSLIP_ALLOW_LOCAL_SIGNER=1` and `TERMSLIP_PAYER_KEY_FILE` pointing at a key file **outside this repository**. Do not copy a private key into the repo, the UI, or this README.
 
 If a browser wallet is available, Approve and sign uses `eth_signTypedData_v4` on the EIP-712 data returned by official `prepare_payment`. The app signs only that data, and only after an explicit click.
+
+## What a tester does
+
+1. Load the sample receiving agent’s terms (1.00 USD, team name Termslip, requested rail hashkey-testnet / USDC).
+2. Confirm the team reporting name, the receiving agent’s payout address, and the payer address, each with its own button. The sample leaves `pay_to` empty on purpose. Enter a payout address you control, or a throwaway test address. A default payer address may appear; it is not confirmed until you click Confirm payer. The payer is never copied from `pay_to`.
+3. Decline the terms, or click Create Payment Mandate to try official HSP QA.
+4. See a visible result. Today that is usually an honest HSP connection failure (HTTP 403). If a quote ever appears, you can reject the signature or approve it. The app does not invent a transaction hash.
+
+Reset clears the slip. It does not automatically retry HSP. After a 403, use Try HSP again only when you deliberately want one more check.
+
+To run the same checks without clicking the UI:
+
+```bash
+npm test
+npm run smoke
+```
+
+`npm run smoke` starts a temporary localhost server, reads the official testnet RPC, walks terms → confirm → one HSP prepare, and expects an honest block with no payment hash. It is one HSP attempt, not a retry loop.
+
+A short draft video of the running UI is at `docs/termslip-demo.mp4`. It shows live terms, confirmations, and the official HSP QA 403. It does not show a fabricated on-chain payment success.
+
+## What is live
+
+- This local app: terms, confirmations, the Payment Mandate path, and failure cases.
+- Official HSK Chain Testnet RPC (`https://testnet.hsk.xyz`, chain ID 133).
+- A funded payer address on that testnet, with **0.1 HSK** (100000000000000000 wei), not 1 HSK. Funding transaction (official faucet, verified again on the official RPC on 30 November 2026, 10:44 Asia/Hong_Kong): [0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95](https://testnet-explorer.hsk.xyz/tx/0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95), success, block 36408586.
+
+The sample terms’ requested rail is only a request. The Payment Agent uses network, token, decimals, and protocol from a **live** HSP `get_chain_config` response before it creates an order. A token address listed in merchant docs is not used as a fallback.
+
+## What is not live yet
+
+- A Gateway-verified on-chain HSP payment. Official HSP QA MCP (`https://mcp-qa.hashkeymerchant.com/`) requires an IP allowlist. From this machine it has returned HTTP 403. No Payment Mandate was submitted, and no payment transaction hash exists.
+- Test USDC at the contract listed in official HashKey Merchant onboarding docs for `hashkey-testnet` (`0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6`). A live `balanceOf` read returned 0. That contract is from the docs, not from a live `get_chain_config` result.
+- A public website or published Git remote. This repository is ready to publish; it has not been pushed.
+- A DoraHacks filing. Official close is 3 December 2026, 12:00 Asia/Hong_Kong. Telegram is still missing; Discord `arulsar` is only a backup.
+- HSK Chain mainnet. Official rules require a mainnet deploy later if the project is selected to demo or to claim a prize.
 
 ## Official path this app follows
 
@@ -61,7 +79,7 @@ Receiving-agent terms → confirm `merchant_name`, `pay_to`, and payer separatel
 npm test
 ```
 
-The tests cover term parsing, cart-mandate construction, the happy path with a fake MCP (not a live payment), signature rejection, and an HSP gateway block that invents no transaction.
+The tests cover term parsing, cart-mandate construction, live-config versus a docs-listed token, the happy path with a fake MCP (not a live payment), signature rejection, expired quotes, a missing `finalize_payment` tool, `payment-safe` not treated as finalized, unrecognized status not treated as success, and an HSP gateway block that invents no transaction. They do not require a live MCP success.
 
 ## Name
 

@@ -148,8 +148,19 @@ function renderLog(view) {
 function renderButtons(view) {
   const s = view.state;
   $("btn-load").hidden = s !== "idle";
-  $("confirm-form").hidden = !view.terms || ["declined", "signature_rejected", "gateway_blocked", "finalized", "payment_failed", "payment_safe"].includes(s);
+  $("confirm-form").hidden = !["terms_loaded", "confirming"].includes(s);
   $("btn-decline").hidden = !["terms_loaded", "confirming", "confirmed"].includes(s);
+  document.querySelectorAll("[data-confirm]").forEach((btn) => {
+    const field = btn.getAttribute("data-confirm");
+    const map = { merchant_name: "merchantName", pay_to: "payTo", payer: "payer" };
+    const done = Boolean(view.confirmed[map[field]]);
+    btn.classList.toggle("confirmed", done);
+    btn.textContent = done
+      ? (field === "merchant_name" ? "Name confirmed" : field === "pay_to" ? "pay_to confirmed" : "Payer confirmed")
+      : (field === "merchant_name" ? "Confirm name" : field === "pay_to" ? "Confirm pay_to" : "Confirm payer");
+    const label = btn.previousElementSibling;
+    if (label && label.tagName === "LABEL") label.classList.toggle("done", done);
+  });
   $("btn-prepare").hidden = s !== "confirmed";
   $("btn-retry").hidden = s !== "gateway_blocked";
   $("btn-reject-sign").hidden = s !== "awaiting_sign_approval";

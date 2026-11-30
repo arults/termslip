@@ -219,3 +219,114 @@ test("submit rejected after finalize does not call submit_payment", async () => 
   assert.equal(session.state, "submit_rejected");
   assert.equal(mcp.calls.includes("submit_payment"), false);
 });
+
+test("expired quote is refused and the old signature is not used", async () => {
+  const session = ready();
+  const mcp = stubMcp();
+  await preparePayment(session, { mcp });
+  session.quote.quote_expires_at = new Date(Date.now() - 1000).toISOString();
+  await assert.rejects(
+    () => signQuote(session, async () => ({ signature: "0xsignature", address: payer })),
+    /expired/
+  );
+  assert.equal(session.signature, null);
+  assert.equal(mcp.calls.includes("finalize_payment"), false);
+});
+
+test("missing finalize_payment tool stops before create_order", async () => {
+  const session = ready();
+  const mcp = {
+    async listTools() {
+      return {
+        tools: [],
+        names: ["get_chain_config", "create_order", "prepare_payment", "submit_payment", "query_payment"],
+        missing: ["finalize_payment", "get_order", "estimate_fee"],
+      };
+    },
+    async call() {
+      throw new Error("should not call tools when the official set is incomplete");
+    },
+  };
+  await assert.rejects(() => preparePayment(session, { mcp }), /finalize_payment/);
+  assert.equal(session.order, null);
+  assert.equal(publicView(session).honesty.onChainTx, false);
+});
+
+test("query_payment payment-safe is not treated as finalized and invents no extra hash", async () => {
+  const session = ready();
+  const mcp = stubMcp();
+  const original = mcp.call;
+  mcp.call = async (name, args) => {
+    if (name === "query_payment") {
+      return { status: "payment-safe", tx_signature: "0xabc", attribution_verified: true };
+    }
+    return original.call(mcp, name, args);
+  };
+  await preparePayment(session, { mcp });
+  await signQuote(session, async () => ({ signature: "0xsignature", address: payer }));
+  await finalizeMandate(session, { mcp });
+  await submitMandate(session, { mcp });
+  await queryPayment(session, { mcp });
+  const view = publicView(session);
+  assert.equal(view.state, "payment_safe");
+  assert.equal(view.query.treatAsFinalized, false);
+  assert.equal(view.query.kind, "safe");
+  assert.equal(view.query.txHash, "0xabc");
+  assert.match(view.query.detail, /not yet finalized/i);
+});
+
+test("unrecognized query status is not reported as success", async () => {
+  const session = ready();
+  const mcp = stubMcp();
+  const original = mcp.call;
+  mcp.call = async (name, args) => {
+    if (name === "query_payment") {
+      return { status: "payment-maybe" };
+    }
+    return original.call(mcp, name, args);
+  };
+  await preparePayment(session, { mcp });
+  await signQuote(session, async () => ({ signature: "0xsignature", address: payer }));
+  await finalizeMandate(session, { mcp });
+  await submitMandate(session, { mcp });
+  await queryPayment(session, { mcp });
+  const view = publicView(session);
+  assert.equal(view.query.kind, "unrecognized");
+  assert.equal(view.query.treatAsFinalized, false);
+  assert.equal(view.honesty.finalized, false);
+});
+
+test("loadTerms clears a previous quote so a stale hash cannot linger", async () => {
+  const session = ready();
+  const mcp = stubMcp();
+  await preparePayment(session, { mcp });
+  assert.ok(session.quote);
+  loadTerms(session, terms);
+  const view = publicView(session);
+  assert.equal(view.quote, null);
+  assert.equal(view.signed, false);
+  assert.equal(view.honesty.onChainTx, false);
+});
+
+test("unmatched live config does not fall back to a docs-listed token", async () => {
+  const session = ready();
+  const mcp = stubMcp();
+  const original = mcp.call;
+  mcp.call = async (name, args) => {
+    if (name === "get_chain_config") {
+      return {
+        networks: [
+          {
+            network: "sepolia",
+            chain_id: 11155111,
+            tokens: [{ coin: "USDC", address: "0x1111111111111111111111111111111111111111", decimals: 6, payment_protocol: "eip3009" }],
+          },
+        ],
+      };
+    }
+    return original.call(mcp, name, args);
+  };
+  await assert.rejects(() => preparePayment(session, { mcp }), /docs-listed token is not used/);
+  assert.equal(session.order, null);
+  assert.equal(session.selectedChain, null);
+});

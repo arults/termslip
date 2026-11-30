@@ -6,7 +6,8 @@
   "description": "Read another agent's payment terms, sign one HSP Payment Mandate, and settle through the official HSP Gateway.",
   "scripts": {
     "start": "node server/index.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
     "node": ">=18"

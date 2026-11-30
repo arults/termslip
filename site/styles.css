@@ -189,3 +189,14 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 [hidden] { display: none !important; }
+
+button.confirmed {
+  background: transparent;
+  color: var(--live);
+  border-color: var(--live);
+}
+.confirm label.done span::after {
+  content: " (confirmed)";
+  color: var(--live);
+  font-size: 12px;
+}

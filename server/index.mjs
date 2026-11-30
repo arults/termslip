@@ -96,7 +96,8 @@ function serveStatic(req, res) {
   let urlPath = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
   if (urlPath === "/") urlPath = "/index.html";
   const file = path.normalize(path.join(SITE, urlPath));
-  if (!file.startsWith(SITE)) {
+  const siteRoot = SITE.endsWith(path.sep) ? SITE : SITE + path.sep;
+  if (file !== SITE && !file.startsWith(siteRoot)) {
     res.writeHead(403).end("Forbidden");
     return;
   }
@@ -298,9 +299,19 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use on 127.0.0.1. Try: PORT=7734 npm start`);
+    process.exit(1);
+  }
+  throw error;
+});
+
 server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Termslip http://127.0.0.1:${PORT}`);
-  console.log("This server does not broadcast a transaction on start.");
+  const bound = server.address();
+  const port = typeof bound === "object" && bound ? bound.port : PORT;
+  console.log(`Termslip http://127.0.0.1:${port}`);
+  console.log("This server binds to localhost only and does not broadcast a transaction on start.");
   console.log(`Default payer (public): ${PAYER_ADDRESS}`);
   console.log(`Local signer enabled: ${localSignerAvailable()}`);
 });
