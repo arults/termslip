@@ -9,6 +9,6 @@
     }
   },
   "rewrites": [
-    { "source": "/agent/terms", "destination": "/api/agent/terms" }
+    { "source": "/agent/terms", "destination": "/api/receiving-terms" }
   ]
 }

@@ -378,7 +378,8 @@ export async function handleRequest(req, res, ctx) {
   try {
     const url = requestUrl(req);
 
-    if (req.method === "GET" && url.pathname === "/agent/terms") {
+    const termsPath = url.pathname === "/agent/terms" || url.pathname === "/api/receiving-terms" || url.pathname === "/api/agent/terms";
+    if (req.method === "GET" && termsPath) {
       return json(res, 200, defaultTerms(), cookies());
     }
     if (req.method === "GET" && url.pathname === "/api/state") {

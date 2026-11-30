@@ -96,6 +96,8 @@ test("memory store still serves the local product on localhost", async () => {
     assert.match(html, /name="viewport"/);
     const { data: terms } = await json(`${base}/agent/terms`);
     assert.equal(terms.agent_name, "Notes Agent");
+    const alt = await json(`${base}/api/receiving-terms`);
+    assert.equal(alt.data.agent_name, "Notes Agent");
     const loaded = await json(`${base}/api/terms`, { method: "POST", body: {} });
     assert.equal(loaded.data.state, "terms_loaded");
     const state = await json(`${base}/api/state`);

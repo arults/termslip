@@ -13,7 +13,7 @@ The product at `6e8eff8` is a Node 18+ HTTP server (`npm start` → `server/inde
 - `server/app.mjs` holds the shared request handler.
 - `server/index.mjs` is unchanged in behaviour: localhost bind, in-memory session, no transaction on start.
 - `api/[...path].mjs` is a free Vercel serverless entry. It uses compressed HttpOnly cookies for the slip so a tester's terms → confirm → prepare flow survives a new function instance. The local signer stays off on this host.
-- `vercel.json` copies `site/` and `docs/termslip-demo.mp4` into `public/` at build time so `/`, CSS, JS, and `/demo.mp4` can be served as static files. `/api/*` and `/agent/terms` go to the function.
+- `vercel.json` copies `site/` and `docs/termslip-demo.mp4` into `public/` at build time so `/`, CSS, JS, and `/demo.mp4` can be served as static files. `/api/*` goes to the function. `/agent/terms` is rewritten to `/api/receiving-terms` (a one-segment API path; multi-segment `/api/agent/terms` 404s on this host).
 - Preferred production name: `termslip` (`termslip.vercel.app`). Never use `hsk-horizon.vercel.app`.
 
 ## Honest limits
