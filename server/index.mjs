@@ -21,13 +21,22 @@ import {
   failFromError,
   publicView,
 } from "../lib/flow.mjs";
+import { localSignerPermitted, resolveListen } from "../lib/bind.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "..");
+function contentRoot() {
+  const besideServer = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  if (fs.existsSync(path.join(besideServer, "site", "index.html"))) return besideServer;
+  if (fs.existsSync(path.join(process.cwd(), "site", "index.html"))) return process.cwd();
+  return besideServer;
+}
+
+const ROOT = contentRoot();
 const SITE = path.join(ROOT, "site");
 const TERMS_FILE = path.join(ROOT, "agents", "receiving-terms.json");
 
-const PORT = Number(process.env.PORT || 7733);
+const listen = resolveListen(process.env);
+const PORT = listen.port;
+const LISTEN_HOST = listen.host;
 const PAYER_ADDRESS =
   process.env.TERMSLIP_PAYER_ADDRESS ||
   "0x14314cDee16504c167907c366aeCbf2daf588E04";
@@ -35,7 +44,6 @@ const TEAM_NAME = process.env.TERMSLIP_TEAM_NAME || "Termslip";
 const MCP_URL = process.env.HSP_MCP_URL || DEFAULT_MCP_URL;
 const RPC_URL = process.env.HSK_TESTNET_RPC || HSK_TESTNET_RPC;
 const KEY_FILE = process.env.TERMSLIP_PAYER_KEY_FILE || "";
-const ALLOW_LOCAL_SIGNER = process.env.TERMSLIP_ALLOW_LOCAL_SIGNER === "1";
 
 // Official merchant onboarding docs (2026-10 page): hashkey-testnet USDC.
 // Displayed only as a docs reference until live get_chain_config confirms it.
@@ -43,11 +51,39 @@ const DOCS_TESTNET_USDC = "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6";
 const FUNDING_TX =
   "0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95";
 
-let session = createSession({
-  teamName: TEAM_NAME,
-  payerAddress: PAYER_ADDRESS,
-  payTo: process.env.TERMSLIP_PAY_TO || null,
-});
+const sessions = new Map();
+const MAX_SESSIONS = 200;
+
+function newSession() {
+  return createSession({
+    teamName: TEAM_NAME,
+    payerAddress: PAYER_ADDRESS,
+    payTo: process.env.TERMSLIP_PAY_TO || null,
+  });
+}
+
+function readSessionId(req) {
+  const header = req.headers.cookie || "";
+  const match = /(?:^|;\s*)termslip=([A-Za-z0-9_-]{8,64})/.exec(header);
+  return match ? match[1] : "";
+}
+
+function sessionFor(req, res) {
+  let id = readSessionId(req);
+  let session = id ? sessions.get(id) : null;
+  if (!session) {
+    id = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    session = newSession();
+    res.setHeader("set-cookie", `termslip=${id}; Path=/; HttpOnly; SameSite=Lax`);
+  }
+  sessions.delete(id);
+  sessions.set(id, session);
+  while (sessions.size > MAX_SESSIONS) {
+    const oldest = sessions.keys().next().value;
+    sessions.delete(oldest);
+  }
+  return { id, session };
+}
 
 let hspBlock = null;
 let lastHealth = null;
@@ -66,6 +102,17 @@ function json(res, status, body) {
 }
 
 function readBody(req) {
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
+    return Promise.resolve(req.body);
+  }
+  if (typeof req.body === "string") {
+    if (!req.body) return Promise.resolve({});
+    try {
+      return Promise.resolve(JSON.parse(req.body));
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
   return new Promise((resolve, reject) => {
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
@@ -130,7 +177,7 @@ async function networkSnapshot() {
       from: "0x126A6Bacb3F64D3C949bFE045eFE7250e3aa95B5",
       block: 36408586,
       explorer: `https://testnet-explorer.hsk.xyz/tx/${FUNDING_TX}`,
-      note: "Official faucet claim verified on the official HSK testnet RPC. Balance is 0.1 HSK, not 1 HSK.",
+      note: "Official faucet claim for native testnet HSK, verified on the official HSK testnet RPC. This is not an HSP payment. Balance is 0.1 HSK, not 1 HSK.",
     },
     docsUsdc: {
       address: DOCS_TESTNET_USDC,
@@ -143,12 +190,12 @@ async function networkSnapshot() {
       blocked: hspBlock,
       lastHealth,
       note: hspBlock
-        ? "HSP QA MCP was not reachable from this machine. A Payment Mandate has not been submitted. This is not retried automatically."
-        : "Live get_chain_config has not been confirmed until you try the official MCP path.",
+        ? "HSP QA MCP was not reachable. It was last observed returning HTTP 403, and allowlist confirmation is still missing. A Payment Mandate has not been submitted. This is not retried automatically."
+        : "HSP payment is not live. The official QA MCP was last observed returning HTTP 403, and allowlist confirmation is still missing. Live get_chain_config has not been confirmed.",
     },
     honesty: [
       "Native HSK balance is a live official RPC read.",
-      "The funding transaction hash is the verified official faucet claim for this address.",
+      "The funding transaction hash is the verified official faucet claim for native testnet HSK on this address. It is not an HSP payment.",
       "No HSP on-chain payment hash exists unless query_payment returns one.",
       "The USDC contract above is from official merchant docs. The Payment Agent will use only a live get_chain_config token when HSP is reachable.",
     ],
@@ -156,12 +203,18 @@ async function networkSnapshot() {
 }
 
 function localSignerAvailable() {
-  return Boolean(ALLOW_LOCAL_SIGNER && KEY_FILE && fs.existsSync(KEY_FILE));
+  return Boolean(
+    localSignerPermitted(process.env, listen) &&
+      KEY_FILE &&
+      fs.existsSync(KEY_FILE)
+  );
 }
 
-const server = http.createServer(async (req, res) => {
+export default async function handleRequest(req, res) {
+  const active = sessionFor(req, res);
+  let { session } = active;
   try {
-    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+    const url = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
 
     if (req.method === "GET" && url.pathname === "/agent/terms") {
       return json(res, 200, defaultTerms());
@@ -178,11 +231,8 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, await networkSnapshot());
     }
     if (req.method === "POST" && url.pathname === "/api/reset") {
-      session = createSession({
-        teamName: TEAM_NAME,
-        payerAddress: PAYER_ADDRESS,
-        payTo: process.env.TERMSLIP_PAY_TO || null,
-      });
+      session = newSession();
+      sessions.set(active.id, session);
       return json(res, 200, publicView(session));
     }
     if (req.method === "POST" && url.pathname === "/api/terms") {
@@ -247,7 +297,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (!localSignerAvailable()) {
         return json(res, 400, {
-          error: "No local signer is enabled. Sign in the browser wallet, or set TERMSLIP_ALLOW_LOCAL_SIGNER=1 with a key file for a localhost demo.",
+          error: "No local signer is enabled. Sign in the browser wallet. A key file is only accepted for a localhost demo (TERMSLIP_ALLOW_LOCAL_SIGNER=1) and is ignored on a public bind.",
           ...publicView(session),
         });
       }
@@ -291,6 +341,10 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, publicView(session));
     }
 
+    if (req.method === "GET" && url.pathname === "/favicon.ico") {
+      res.writeHead(204).end();
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/demo.mp4") {
       const demo = path.join(ROOT, "docs", "termslip-demo.mp4");
       if (!fs.existsSync(demo)) {
@@ -330,21 +384,35 @@ const server = http.createServer(async (req, res) => {
   } catch (error) {
     json(res, 400, { error: error.message, ...(session ? publicView(session) : {}) });
   }
-});
+}
 
-server.on("error", (error) => {
-  if (error.code === "EADDRINUSE") {
-    console.error(`Port ${PORT} is already in use on 127.0.0.1. Try: PORT=7734 npm start`);
-    process.exit(1);
-  }
-  throw error;
-});
+const server = http.createServer(handleRequest);
 
-server.listen(PORT, "127.0.0.1", () => {
-  const bound = server.address();
-  const port = typeof bound === "object" && bound ? bound.port : PORT;
-  console.log(`Termslip http://127.0.0.1:${port}`);
-  console.log("This server binds to localhost only and does not broadcast a transaction on start.");
-  console.log(`Default payer (public): ${PAYER_ADDRESS}`);
-  console.log(`Local signer enabled: ${localSignerAvailable()}`);
-});
+function isDirectRun() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  return path.resolve(entry) === fileURLToPath(import.meta.url);
+}
+
+if (isDirectRun()) {
+  server.on("error", (error) => {
+    if (error.code === "EADDRINUSE") {
+      console.error(`Port ${PORT} is already in use on ${LISTEN_HOST}. Try: PORT=7734 npm start`);
+      process.exit(1);
+    }
+    throw error;
+  });
+
+  server.listen(PORT, LISTEN_HOST, () => {
+    const bound = server.address();
+    const port = typeof bound === "object" && bound ? bound.port : PORT;
+    console.log(`Termslip http://${LISTEN_HOST}:${port}`);
+    if (listen.loopback) {
+      console.log("This server binds to localhost only and does not broadcast a transaction on start.");
+    } else {
+      console.log(`This server binds on ${LISTEN_HOST} for a public host and does not broadcast a transaction on start.`);
+    }
+    console.log(`Default payer (public): ${PAYER_ADDRESS}`);
+    console.log(`Local signer enabled: ${localSignerAvailable()}`);
+  });
+}

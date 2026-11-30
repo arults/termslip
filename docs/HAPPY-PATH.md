@@ -5,15 +5,16 @@ Written 30 November 2026 for the official HSK Chain Horizon Seoul payment track.
 ## How a tester runs this locally
 
 ```bash
-cd /workspace/hsk-horizon-seoul
+git clone https://github.com/arults/termslip.git
+cd termslip
 npm install
 npm test
 npm start
 ```
 
-Open http://127.0.0.1:7733. If that port is busy: `PORT=7734 npm start`. The server is localhost only.
+Open http://127.0.0.1:7733. If that port is busy: `PORT=7734 npm start`. `npm start` binds to localhost only. A public bind is `TERMSLIP_BIND_HOST=0.0.0.0`, or the `0.0.0.0` bind Vercel uses. Do not enable `TERMSLIP_ALLOW_LOCAL_SIGNER` on a public deployment; the server ignores it there.
 
-Then load the sample terms, confirm team name, `pay_to`, and payer with separate buttons, and either decline or try Create Payment Mandate. Expect an honest HSP 403 until the official QA MCP is allowlisted. Reset clears the slip; it does not automatically retry HSP.
+Then load the sample terms, confirm team name, `pay_to`, and payer with separate buttons, and either decline or try Create Payment Mandate. Expect an honest HSP failure. The official QA MCP was last observed returning HTTP 403, and allowlist confirmation is still missing. Reset clears the slip; it does not automatically retry HSP.
 
 `npm run smoke` repeats that check against a temporary localhost server, including a live official RPC read of the 0.1 HSK payer balance, with one HSP attempt only.
 
@@ -37,7 +38,7 @@ The official Seoul [HSP Agentic Payment guide](https://dorahacks.io/hackathon/hs
 ## Failure cases in this slice
 
 - The person declines the terms or rejects the signature or the submit step. Nothing is sent.
-- Official HSP QA MCP is unreachable (for example an IP allowlist or Cloudflare 403). The UI reports the block and invents no payment.
+- Official HSP QA MCP is unreachable. It was last observed returning HTTP 403, and allowlist confirmation is still missing. The UI reports the block and invents no payment.
 - Live `get_chain_config` does not include the requested network and token. The app stops; it does not fall back to a docs-listed contract.
 
 ## On-chain readiness

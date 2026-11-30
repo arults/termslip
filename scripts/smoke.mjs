@@ -18,12 +18,29 @@ function fail(message) {
   process.exitCode = 1;
 }
 
+let sessionCookie = "";
+
+function cookieHeader() {
+  return sessionCookie ? { cookie: sessionCookie } : {};
+}
+
+function rememberCookie(res) {
+  const set = res.headers.get("set-cookie");
+  if (!set) return;
+  const pair = set.split(";")[0];
+  if (pair.startsWith("termslip=")) sessionCookie = pair;
+}
+
 async function json(url, method = "GET", body) {
   const res = await fetch(url, {
     method,
-    headers: body ? { "content-type": "application/json" } : undefined,
+    headers: {
+      ...(body ? { "content-type": "application/json" } : {}),
+      ...cookieHeader(),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
+  rememberCookie(res);
   const data = await res.json();
   if (!res.ok && !data.state) {
     throw new Error(`${method} ${url} HTTP ${res.status}: ${data.error || "error"}`);

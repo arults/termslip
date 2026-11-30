@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Read another agent's payment terms, sign one HSP Payment Mandate, and settle through the official HSP Gateway.",
+  "description": "Read another agent's payment terms and try one official HSP Payment Mandate. The official QA gateway is still blocked.",
   "scripts": {
     "start": "node server/index.mjs",
     "test": "node --test test/*.test.mjs",

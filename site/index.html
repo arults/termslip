@@ -13,10 +13,11 @@
   <main class="page">
     <header class="mast">
       <p class="mark">Termslip</p>
-      <h1>Read another agent’s payment terms. <br class="break-wide" />Sign one Payment Mandate. <br class="break-wide" />Settle through HSP.</h1>
+      <h1>Read a receiving agent’s payment terms. Confirm the team name, pay_to, and payer. Decline, or try one Payment Mandate.</h1>
     </header>
 
-    <p id="honesty" class="honesty" role="status">Loading a live read of HSK Chain Testnet…</p>
+    <p id="blocked-note" class="honesty stop">HSP payment is not live. The official QA MCP was last observed returning HTTP 403, and allowlist confirmation is still missing. This page does not invent a payment hash, a testnet or mainnet transaction, a faucet claim, or a contract address.</p>
+    <p id="honesty" class="honesty" role="status">Reading the official HSK Chain Testnet RPC. That read is not an HSP payment.</p>
 
     <ol class="path" aria-label="Payment path">
       <li data-step="terms">Terms</li>

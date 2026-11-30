@@ -171,6 +171,27 @@ test("signature rejected after a quote: nothing is finalized or submitted", asyn
   assert.equal(mcp.calls.includes("submit_payment"), false);
 });
 
+test("HTTP 403 from the gateway is a block and invents no payment proof", () => {
+  const session = ready();
+  failFromError(session, new HspBlockedError({ status: 403, detail: "blocked" }));
+  const view = publicView(session);
+  assert.equal(view.state, "gateway_blocked");
+  assert.equal(view.failure.httpStatus, 403);
+  assert.equal(view.failure.code, "hsp_blocked");
+  assert.match(view.failure.detail, /No payment was sent/);
+  assert.equal(view.honesty.blocked, true);
+  assert.equal(view.honesty.onChainTx, false);
+  assert.equal(view.honesty.finalized, false);
+  assert.equal(view.honesty.submitted, false);
+  assert.equal(view.query, null);
+  assert.equal(view.order, null);
+  assert.equal(view.quote, null);
+  assert.equal(view.selectedChain, null);
+  assert.equal(view.signed, false);
+  assert.match(view.honesty.note, /does not invent/i);
+  assert.equal(JSON.stringify(view).includes("0x37cc"), false);
+});
+
 test("gateway / MCP block is reported honestly and invents no transaction", async () => {
   const session = ready();
   const mcp = stubMcp({ failAt: "listTools" });

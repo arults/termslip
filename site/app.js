@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
+const HSP_NOT_LIVE = "HSP payment is not live. The official QA MCP was last observed returning HTTP 403, and allowlist confirmation is still missing.";
+
 const STEP_FOR_STATE = {
   idle: "terms",
   terms_loaded: "confirm",
@@ -188,7 +190,7 @@ function renderHonestyFromView(view) {
   if (view.state === "gateway_blocked" || view.honesty?.blocked) {
     const detail = view.failure?.detail || "HSP QA MCP is not reachable. No Payment Mandate has been submitted.";
     honesty.className = "honesty stop";
-    honesty.textContent = detail;
+    honesty.textContent = detail.includes("HTTP 403") ? detail : `${detail} ${HSP_NOT_LIVE}`;
     return;
   }
   if (view.failure && ["declined", "signature_rejected", "submit_rejected", "payment_failed"].includes(view.state)) {
@@ -244,13 +246,13 @@ async function renderNetwork() {
   const honesty = $("honesty");
   if (blocked) {
     honesty.className = "honesty stop";
-    honesty.textContent = `HSK Chain Testnet is reachable (chain ${net.chainId}). Payer ${short(net.payer)} holds ${net.nativeHsk} HSK. HSP QA MCP is not reachable. No Payment Mandate has been submitted.`;
+    honesty.textContent = `HSK Chain Testnet is reachable (chain ${net.chainId}). Payer ${short(net.payer)} holds ${net.nativeHsk} HSK. ${HSP_NOT_LIVE} No Payment Mandate has been submitted.`;
   } else if (ok) {
-    honesty.className = "honesty live";
-    honesty.textContent = `Live official RPC: HSK Chain Testnet, chain ID ${net.chainId}. Payer ${short(net.payer)} holds ${net.nativeHsk} HSK (not 1 HSK). HSP payment is not on-chain until the official gateway returns a hash.`;
+    honesty.className = "honesty warn";
+    honesty.textContent = `Official testnet RPC is reachable: chain ID ${net.chainId}. Payer ${short(net.payer)} holds ${net.nativeHsk} HSK (not 1 HSK). ${HSP_NOT_LIVE} No payment hash is shown unless the official gateway returns one.`;
   } else {
     honesty.className = "honesty warn";
-    honesty.textContent = `Unexpected chain ID ${net.chainId} from ${net.rpcUrl}.`;
+    honesty.textContent = `Unexpected chain ID ${net.chainId} from ${net.rpcUrl}. ${HSP_NOT_LIVE}`;
   }
   $("network").innerHTML = `
     <h2>Live network read</h2>
