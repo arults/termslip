@@ -70,6 +70,27 @@ try {
   const base = `http://127.0.0.1:${match[1]}`;
   console.log(`smoke against ${base}`);
 
+  const home = await fetch(`${base}/`);
+  if (!home.ok) fail(`GET / HTTP ${home.status}`);
+  const html = await home.text();
+  if (!html.includes('name="viewport"')) fail("index is missing a viewport meta tag");
+  if (!html.includes("/demo.mp4")) fail("index is missing the local demo link");
+  if (/is a completed on-chain payment/i.test(html)) fail("index overclaims a completed payment");
+
+  const cssRes = await fetch(`${base}/styles.css`);
+  if (!cssRes.ok) fail(`GET /styles.css HTTP ${cssRes.status}`);
+  const css = await cssRes.text();
+  if (!css.includes("[hidden]") || !css.includes("display: none !important")) {
+    fail("styles missing [hidden] override");
+  }
+  if (!css.includes("@media (max-width: 720px)")) fail("styles missing phone-width layout rules");
+
+  const demo = await fetch(`${base}/demo.mp4`, { headers: { range: "bytes=0-1" } });
+  if (demo.status !== 206 && demo.status !== 200) fail(`GET /demo.mp4 HTTP ${demo.status}`);
+  const ctype = demo.headers.get("content-type") || "";
+  if (!ctype.includes("video/mp4")) fail(`demo content-type ${ctype}`);
+  await demo.arrayBuffer();
+
   const network = await json(`${base}/api/network`);
   if (network.chainId !== 133 || !network.chainIdMatches) {
     fail(`expected chain 133, got ${network.chainId}`);

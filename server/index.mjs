@@ -291,6 +291,39 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, publicView(session));
     }
 
+    if (req.method === "GET" && url.pathname === "/demo.mp4") {
+      const demo = path.join(ROOT, "docs", "termslip-demo.mp4");
+      if (!fs.existsSync(demo)) {
+        res.writeHead(404).end("Not found");
+        return;
+      }
+      const stat = fs.statSync(demo);
+      const range = req.headers.range;
+      const match = range && /^bytes=(\d+)-(\d*)$/.exec(range);
+      if (match) {
+        const start = Number(match[1]);
+        const end = match[2] ? Number(match[2]) : stat.size - 1;
+        if (start >= stat.size || end >= stat.size || start > end) {
+          res.writeHead(416, { "content-range": `bytes */${stat.size}` }).end();
+          return;
+        }
+        res.writeHead(206, {
+          "content-type": "video/mp4",
+          "content-length": end - start + 1,
+          "content-range": `bytes ${start}-${end}/${stat.size}`,
+          "accept-ranges": "bytes",
+        });
+        fs.createReadStream(demo, { start, end }).pipe(res);
+        return;
+      }
+      res.writeHead(200, {
+        "content-type": "video/mp4",
+        "content-length": stat.size,
+        "accept-ranges": "bytes",
+      });
+      fs.createReadStream(demo).pipe(res);
+      return;
+    }
     if (req.method === "GET") return serveStatic(req, res);
     res.writeHead(404, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: "Not found" }));

@@ -47,13 +47,15 @@ npm run smoke
 
 `npm run smoke` starts a temporary localhost server, reads the official testnet RPC, walks terms → confirm → one HSP prepare, and expects an honest block with no payment hash. It is one HSP attempt, not a retry loop.
 
-A short draft video of the running UI is at `docs/termslip-demo.mp4`. It shows live terms, confirmations, and the official HSP QA 403. It does not show a fabricated on-chain payment success.
+A short draft video of the running UI is at `docs/termslip-demo.mp4` (also served locally at `/demo.mp4` while the app is running). It shows live terms, confirmations, and the official HSP QA 403. It does not show a fabricated on-chain payment success.
+
+The local UI has been checked at a phone width (375×667) and a desktop width (1280×800). Screenshots of idle, terms, confirmed, and the honest blocked/403 states are in `docs/demo-frames/`.
 
 ## What is live
 
 - This local app: terms, confirmations, the Payment Mandate path, and failure cases.
 - Official HSK Chain Testnet RPC (`https://testnet.hsk.xyz`, chain ID 133).
-- A funded payer address on that testnet, with **0.1 HSK** (100000000000000000 wei), not 1 HSK. Funding transaction (official faucet, verified again on the official RPC on 30 November 2026, 10:44 Asia/Hong_Kong): [0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95](https://testnet-explorer.hsk.xyz/tx/0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95), success, block 36408586.
+- A funded payer address on that testnet, with **0.1 HSK** (100000000000000000 wei), not 1 HSK. Funding transaction (official faucet, first verified on the official RPC on 30 November 2026, 10:44 Asia/Hong_Kong, and still 0.1 HSK when re-checked on 1 December 2026, 06:31 Asia/Hong_Kong): [0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95](https://testnet-explorer.hsk.xyz/tx/0x37cc600999eb06ffc8ad1e0ec6fad20183575f8e53a8607207dd51d17ec82c95), success, block 36408586.
 
 The sample terms’ requested rail is only a request. The Payment Agent uses network, token, decimals, and protocol from a **live** HSP `get_chain_config` response before it creates an order. A token address listed in merchant docs is not used as a fallback.
 

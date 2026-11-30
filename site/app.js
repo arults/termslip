@@ -183,6 +183,47 @@ function fillConfirm(view) {
   }
 }
 
+function renderHonestyFromView(view) {
+  const honesty = $("honesty");
+  if (view.state === "gateway_blocked" || view.honesty?.blocked) {
+    const detail = view.failure?.detail || "HSP QA MCP is not reachable. No Payment Mandate has been submitted.";
+    honesty.className = "honesty stop";
+    honesty.textContent = detail;
+    return;
+  }
+  if (view.failure && ["declined", "signature_rejected", "submit_rejected", "payment_failed"].includes(view.state)) {
+    honesty.className = "honesty warn";
+    honesty.textContent = view.failure.detail || view.failure.headline;
+  }
+}
+
+function revealNext(view) {
+  const s = view.state;
+  let el = null;
+  let block = "center";
+  if (s === "terms_loaded") {
+    el = $("slip");
+    block = "start";
+  } else if (s === "confirmed") {
+    el = $("btn-prepare");
+  } else if ([
+    "gateway_blocked",
+    "declined",
+    "signature_rejected",
+    "submit_rejected",
+    "finalized",
+    "payment_failed",
+    "payment_safe",
+    "error",
+  ].includes(s)) {
+    el = $("result") && !$("result").hidden ? $("result") : $("slip");
+  }
+  if (!el || typeof el.scrollIntoView !== "function") return;
+  requestAnimationFrame(() => {
+    el.scrollIntoView({ block, inline: "nearest", behavior: "smooth" });
+  });
+}
+
 function render(view) {
   $("slip-state").textContent = view.state.replaceAll("_", " ");
   setPath(view.state, view.failure);
@@ -192,6 +233,8 @@ function render(view) {
   renderResult(view);
   renderButtons(view);
   renderLog(view);
+  renderHonestyFromView(view);
+  revealNext(view);
 }
 
 async function renderNetwork() {

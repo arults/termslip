@@ -104,7 +104,7 @@ h1 {
   margin: 0;
 }
 dt { color: var(--muted); }
-dd { margin: 0; word-break: break-word; }
+dd { margin: 0; word-break: break-word; overflow-wrap: anywhere; min-width: 0; }
 .mono, dd.mono, .addr {
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 13px;
@@ -124,7 +124,9 @@ dd { margin: 0; word-break: break-word; }
   color: var(--muted);
 }
 input {
-  font: 14px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  font: 16px/1.4 "IBM Plex Mono", ui-monospace, monospace;
+  width: 100%;
+  max-width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--rule);
   background: #fff;
@@ -200,3 +202,49 @@ button.confirmed {
   color: var(--live);
   font-size: 12px;
 }
+
+
+.footnote {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.footnote a { color: inherit; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .page {
+    padding: 16px 14px 48px;
+  }
+  h1 {
+    font-size: 22px;
+    line-height: 1.25;
+    margin: 0 0 12px;
+  }
+  h1 .break-wide { display: none; }
+  .honesty {
+    font-size: 14px;
+    padding: 10px 12px;
+    margin: 0 0 14px;
+  }
+  .path { margin: 0 0 14px; gap: 6px; }
+  .path li { padding: 5px 8px; }
+  .slip { box-shadow: 4px 5px 0 rgba(28, 23, 18, 0.08); }
+  .slip-top {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .terms, .confirm, .quote, .result { padding: 12px 12px 0; }
+  .amount { font-size: 28px; margin: 4px 0 10px; }
+  .terms dl, .quote dl, .result dl, .ledger dl {
+    grid-template-columns: 1fr;
+    gap: 2px 0;
+  }
+  dt { margin-top: 8px; font-size: 12px; }
+  .actions { padding: 14px 12px 8px; }
+  button { min-height: 44px; padding: 10px 14px; }
+  .hint { font-size: 13px; }
+  .ledger, .log { margin-top: 16px; }
+  .mono, dd.mono, .addr { font-size: 12px; }
+}
+

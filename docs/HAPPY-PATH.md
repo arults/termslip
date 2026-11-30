@@ -17,6 +17,8 @@ Then load the sample terms, confirm team name, `pay_to`, and payer with separate
 
 `npm run smoke` repeats that check against a temporary localhost server, including a live official RPC read of the 0.1 HSK payer balance, with one HSP attempt only.
 
+The local UI has been checked at 375×667 (phone) and 1280×800 (desktop). After terms load, confirmation, or a blocked result, the app scrolls the next action or the result into view. Screenshots are in `docs/demo-frames/`. The short recorded run at `docs/termslip-demo.mp4` is also served at `/demo.mp4` while the app is running. It is not a completed on-chain payment.
+
 ## Official sequence
 
 The official Seoul [HSP Agentic Payment guide](https://dorahacks.io/hackathon/hskchainseoul/agentic-payment-guide) (revision 2026-10-30) is the authority for tool names and confirmations.

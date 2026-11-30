@@ -1,22 +1,46 @@
-[
-  {
-    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/01-idle.png",
-    "hold": 10,
-    "label": "idle"
-  },
-  {
-    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/02-terms.png",
-    "hold": 12,
-    "label": "terms"
-  },
-  {
-    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/03-confirmed.png",
-    "hold": 12,
-    "label": "confirmed"
-  },
-  {
-    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/04-blocked.png",
-    "hold": 16,
-    "label": "blocked"
-  }
-]
+{
+  "captured_at": "2026-12-01 06:38 Asia/Hong_Kong",
+  "app": "http://127.0.0.1:7733",
+  "viewports": [
+    {
+      "name": "mobile",
+      "width": 375,
+      "height": 667
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "states": [
+    "idle",
+    "terms",
+    "confirmed",
+    "blocked (honest HSP QA HTTP 403)"
+  ],
+  "notes": [
+    "Viewport shots are of the running local UI after the next-action scroll, except idle which is scrolled to the top.",
+    "Files ending in -full.png are the same states, full page.",
+    "No on-chain payment success is shown. The blocked state is a real official HSP QA MCP 403.",
+    "desktop-01-idle.png was captured in the same server process after a prior 403, so the banner already reports that HSP QA MCP is not reachable while the slip is idle."
+  ],
+  "files": [
+    "desktop-01-idle-full.png",
+    "desktop-01-idle.png",
+    "desktop-02-terms-full.png",
+    "desktop-02-terms.png",
+    "desktop-03-confirmed-full.png",
+    "desktop-03-confirmed.png",
+    "desktop-04-blocked-full.png",
+    "desktop-04-blocked.png",
+    "mobile-01-idle-full.png",
+    "mobile-01-idle.png",
+    "mobile-02-terms-full.png",
+    "mobile-02-terms.png",
+    "mobile-03-confirmed-full.png",
+    "mobile-03-confirmed.png",
+    "mobile-04-blocked-full.png",
+    "mobile-04-blocked.png"
+  ]
+}
