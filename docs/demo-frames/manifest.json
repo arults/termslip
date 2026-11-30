@@ -1,0 +1,22 @@
+[
+  {
+    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/01-idle.png",
+    "hold": 10,
+    "label": "idle"
+  },
+  {
+    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/02-terms.png",
+    "hold": 12,
+    "label": "terms"
+  },
+  {
+    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/03-confirmed.png",
+    "hold": 12,
+    "label": "confirmed"
+  },
+  {
+    "file": "/workspace/hsk-horizon-seoul/docs/demo-frames/04-blocked.png",
+    "hold": 16,
+    "label": "blocked"
+  }
+]

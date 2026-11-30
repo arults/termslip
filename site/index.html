@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Termslip — one Payment Mandate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="mast">
+      <p class="mark">Termslip</p>
+      <h1>Read another agent’s payment terms.<br />Sign one Payment Mandate.<br />Settle through HSP.</h1>
+    </header>
+
+    <p id="honesty" class="honesty" role="status">Loading a live read of HSK Chain Testnet…</p>
+
+    <ol class="path" aria-label="Payment path">
+      <li data-step="terms">Terms</li>
+      <li data-step="confirm">Confirm</li>
+      <li data-step="mandate">Mandate</li>
+      <li data-step="sign">Sign</li>
+      <li data-step="gateway">Gateway</li>
+      <li data-step="result">Result</li>
+    </ol>
+
+    <section class="slip" id="slip">
+      <div class="slip-top">
+        <span>Receiving agent terms</span>
+        <span id="slip-state">Idle</span>
+      </div>
+
+      <article id="terms-card" class="terms">
+        <p class="muted">Load the sample receiving agent to start.</p>
+      </article>
+
+      <form id="confirm-form" class="confirm" hidden>
+        <label>
+          Team reporting name
+          <input id="merchant_name" name="merchant_name" autocomplete="off" />
+        </label>
+        <button type="button" data-confirm="merchant_name">Confirm name</button>
+        <label>
+          Receiving agent payout address (pay_to)
+          <input id="pay_to" name="pay_to" spellcheck="false" placeholder="0x…" />
+        </label>
+        <button type="button" data-confirm="pay_to">Confirm pay_to</button>
+        <label>
+          Payer address
+          <input id="payer" name="payer" spellcheck="false" placeholder="0x…" />
+        </label>
+        <button type="button" data-confirm="payer">Confirm payer</button>
+        <p class="hint">Confirm each field separately. The payer is not filled in from pay_to.</p>
+      </form>
+
+      <div id="quote" class="quote" hidden></div>
+      <div id="result" class="result" hidden></div>
+
+      <div class="actions">
+        <button type="button" id="btn-load">Load receiving-agent terms</button>
+        <button type="button" id="btn-decline" hidden>Decline these terms</button>
+        <button type="button" id="btn-prepare" hidden>Create Payment Mandate</button>
+        <button type="button" id="btn-retry" hidden>Try HSP again</button>
+        <button type="button" id="btn-reject-sign" hidden>Reject signature</button>
+        <button type="button" id="btn-sign" hidden>Approve and sign</button>
+        <button type="button" id="btn-reject-submit" hidden>Reject submit</button>
+        <button type="button" id="btn-submit" hidden>Approve and submit</button>
+        <button type="button" id="btn-query" hidden>Query payment</button>
+        <button type="button" id="btn-reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="ledger" id="network"></section>
+    <section class="log" id="log" hidden></section>
+  </main>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

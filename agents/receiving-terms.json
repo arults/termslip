@@ -1,0 +1,10 @@
+{
+  "agent_name": "Notes Agent",
+  "merchant_name": "Termslip",
+  "description": "One research note",
+  "amount": { "currency": "USD", "value": "1.00" },
+  "preferred_network": "hashkey-testnet",
+  "preferred_coin": "USDC",
+  "pay_to": null,
+  "notes": "preferred_network and preferred_coin are this agent's request only. The Payment Agent must take network, chain id, token contract, decimals, and protocol from a live HSP get_chain_config response. pay_to is empty until a person confirms a payout address. This file does not claim a live on-chain payment."
+}

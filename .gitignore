@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.secrets/
+*.pem
+wallet.json
+.DS_Store
+coverage/
+.cache/
+playwright-report/
+test-results/
